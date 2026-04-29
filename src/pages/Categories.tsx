@@ -16,12 +16,12 @@ const ICON_MAP: { [key: string]: any } = {
 };
 
 const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'html', name: 'HTML', icon: 'HTML', questionCount: 10 },
-  { id: 'css', name: 'CSS', icon: 'CSS', questionCount: 10 },
-  { id: 'javascript', name: 'JavaScript', icon: 'JavaScript', questionCount: 10 },
-  { id: 'react', name: 'React', icon: 'React', questionCount: 10 },
-  { id: 'php', name: 'PHP', icon: 'PHP', questionCount: 10 },
-  { id: 'mysql', name: 'MySQL', icon: 'MySQL', questionCount: 10 },
+  { id: 'html', name: 'HTML', icon: 'HTML', questionCount: 15 },
+  { id: 'css', name: 'CSS', icon: 'CSS', questionCount: 15 },
+  { id: 'javascript', name: 'JavaScript', icon: 'JavaScript', questionCount: 15 },
+  { id: 'react', name: 'React', icon: 'React', questionCount: 15 },
+  { id: 'php', name: 'PHP', icon: 'PHP', questionCount: 15 },
+  { id: 'mysql', name: 'MySQL', icon: 'MySQL', questionCount: 15 },
 ];
 
 export default function Categories() {

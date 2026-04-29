@@ -3,20 +3,9 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { Question } from '../types';
+import { FALLBACK_QUESTIONS } from '../data/questions';
 import { motion, AnimatePresence } from 'motion/react';
 import { Timer, Volume2, VolumeX, ChevronRight, CheckCircle2, XCircle } from 'lucide-react';
-
-const FALLBACK_QUESTIONS: { [key: string]: Partial<Question>[] } = {
-  'html': [
-    { text: 'What does HTML stand for?', options: ['Hyper Text Markup Language', 'High Tech Modern Language', 'Hyperlink Text Management Logic', 'Home Tool Markup Language'], correctIndex: 0, points: 10 },
-    { text: 'Which tag is used for the largest heading?', options: ['<head>', '<h6>', '<h1>', '<heading>'], correctIndex: 2, points: 10 },
-    { text: 'How do you create a hyperlink?', options: ['<link url="...">', '<a>', '<href>', '<url>'], correctIndex: 1, points: 10 },
-  ],
-  'javascript': [
-    { text: 'What is the correct way to write a JS array?', options: ['var colors = 1 = ("red"), 2 = ("green")', 'var colors = ["red", "green", "blue"]', 'var colors = "red", "green", "blue"', 'var colors = {red, green, blue}'], correctIndex: 1, points: 10 },
-    { text: 'Which operator is used to assign a value?', options: ['*', '-', '=', 'x'], correctIndex: 2, points: 10 },
-  ]
-};
 
 export default function Quiz() {
   const { categoryId } = useParams();
@@ -38,7 +27,7 @@ export default function Quiz() {
   useEffect(() => {
     const fetchQuestions = async () => {
       try {
-        const q = query(collection(db, 'categories', categoryId!, 'questions'), limit(10));
+        const q = query(collection(db, 'categories', categoryId!, 'questions'), limit(15));
         const snapshot = await getDocs(q);
         const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Question));
         

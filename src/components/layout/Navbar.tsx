@@ -6,12 +6,12 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 
 export default function Navbar() {
-  const { user, profile, isAdmin } = useAuth();
+  const { user, profile, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
 
   const handleLogout = async () => {
-    await auth.signOut();
+    await logout();
     navigate('/');
   };
 

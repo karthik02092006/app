@@ -28,6 +28,28 @@ export default function Register() {
     }
   };
 
+  const renderErrorMessage = (err: string) => {
+    if (err.includes('auth/operation-not-allowed')) {
+      return (
+        <div className="text-left bg-red-500/10 border border-red-500/50 p-4 rounded-xl text-sm flex flex-col gap-2 mb-6">
+          <p className="font-bold text-red-500">Firebase Auth Error:</p>
+          <p className="text-white/80">Registration methods are disabled. Please enable "Email/Password" in your Firebase Console:</p>
+          <ol className="list-decimal ml-4 text-xs space-y-1 text-white/60">
+            <li>Open Firebase Console</li>
+            <li>Go to Build &rarr; Authentication</li>
+            <li>Click "Sign-in method" tab</li>
+            <li>Enable "Email/Password" and Save</li>
+          </ol>
+        </div>
+      );
+    }
+    return (
+      <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-lg text-sm mb-6">
+        {err}
+      </div>
+    );
+  };
+
   return (
     <div className="flex items-center justify-center py-12">
       <motion.div
@@ -40,11 +62,7 @@ export default function Register() {
           <p className="text-white/40 text-sm">Create an account to start your journey</p>
         </div>
 
-        {error && (
-          <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-lg text-sm mb-6">
-            {error}
-          </div>
-        )}
+        {error && renderErrorMessage(error)}
 
         <form onSubmit={handleRegister} className="space-y-6">
           <div className="space-y-2">
@@ -63,7 +81,7 @@ export default function Register() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-white/60">Email Address</label>
+            <label className="text-sm font-medium text-white/60">Email Address (@gmail.com)</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-white/20" size={18} />
               <input
@@ -72,7 +90,7 @@ export default function Register() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white focus:border-neon-purple focus:ring-1 focus:ring-neon-purple outline-none transition-all"
-                placeholder="name@example.com"
+                placeholder="example@gmail.com"
               />
             </div>
           </div>

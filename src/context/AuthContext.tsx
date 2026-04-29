@@ -9,6 +9,8 @@ interface AuthContextType {
   profile: UserProfile | null;
   loading: boolean;
   isAdmin: boolean;
+  loginAsGuest: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -16,6 +18,8 @@ const AuthContext = createContext<AuthContextType>({
   profile: null,
   loading: true,
   isAdmin: false,
+  loginAsGuest: () => {},
+  logout: async () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -26,34 +30,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        setUser(user);
-        const userDoc = await getDoc(doc(db, 'users', user.uid));
+    // Check if there's a guest session in localStorage
+    const savedGuest = localStorage.getItem('quiz_guest');
+    
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        setUser(firebaseUser);
+        const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
         if (userDoc.exists()) {
           setProfile(userDoc.data() as UserProfile);
         } else {
-          const isAdminEmail = user.email === 'karthik20060902@gmail.com';
+          const isAdminEmail = firebaseUser.email === 'karthik20060902@gmail.com';
           const newProfile: UserProfile = {
-            uid: user.uid,
-            displayName: user.displayName || 'Guest Explorer',
-            email: user.email || '',
+            uid: firebaseUser.uid,
+            displayName: firebaseUser.displayName || 'Guest Explorer',
+            email: firebaseUser.email || '',
             role: isAdminEmail ? UserRole.ADMIN : UserRole.USER,
             createdAt: new Date().toISOString(),
           };
-          await setDoc(doc(db, 'users', user.uid), newProfile);
+          await setDoc(doc(db, 'users', firebaseUser.uid), newProfile);
           setProfile(newProfile);
         }
-      } else {
-        // GUEST MODE: Provide a dummy profile for direct access
-        setUser({ uid: 'guest-user', displayName: 'Guest Explorer' } as any);
+      } else if (savedGuest) {
+        const guestData = JSON.parse(savedGuest);
+        setUser({ uid: 'guest-user', displayName: guestData.name } as any);
         setProfile({
           uid: 'guest-user',
-          displayName: 'Guest Explorer',
+          displayName: guestData.name,
           email: 'guest@example.com',
           role: UserRole.USER,
           createdAt: new Date().toISOString(),
         });
+      } else {
+        setUser(null);
+        setProfile(null);
       }
       setLoading(false);
     });
@@ -61,10 +71,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
+  const loginAsGuest = () => {
+    const guestProfile = {
+      name: 'Guest Explorer',
+      loginTime: new Date().toISOString()
+    };
+    localStorage.setItem('quiz_guest', JSON.stringify(guestProfile));
+    setUser({ uid: 'guest-user', displayName: guestProfile.name } as any);
+    setProfile({
+      uid: 'guest-user',
+      displayName: guestProfile.name,
+      email: 'guest@example.com',
+      role: UserRole.USER,
+      createdAt: guestProfile.loginTime,
+    });
+  };
+
+  const logout = async () => {
+    localStorage.removeItem('quiz_guest');
+    await auth.signOut();
+    setUser(null);
+    setProfile(null);
+  };
+
   const isAdmin = profile?.role === UserRole.ADMIN;
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, isAdmin }}>
+    <AuthContext.Provider value={{ user, profile, loading, isAdmin, loginAsGuest, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, GithubAuthProvider } from 'firebase/auth';
 import { auth } from '../lib/firebase';
+import { useAuth } from '../context/AuthContext';
 import { motion } from 'motion/react';
 import { Mail, Lock, LogIn, Chrome, Github } from 'lucide-react';
 
@@ -10,6 +11,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const { loginAsGuest } = useAuth();
   const navigate = useNavigate();
 
   const handleLogin = async (e: FormEvent) => {
@@ -24,6 +26,28 @@ export default function Login() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const renderErrorMessage = (err: string) => {
+    if (err.includes('auth/operation-not-allowed')) {
+      return (
+        <div className="text-left bg-red-500/10 border border-red-500/50 p-4 rounded-xl text-sm flex flex-col gap-2 mb-6">
+          <p className="font-bold text-red-500">Firebase Auth Error:</p>
+          <p className="text-white/80">Login methods are disabled. Please enable "Email/Password" in your Firebase Console:</p>
+          <ol className="list-decimal ml-4 text-xs space-y-1 text-white/60">
+            <li>Open Firebase Console</li>
+            <li>Go to Build &rarr; Authentication</li>
+            <li>Click "Sign-in method" tab</li>
+            <li>Enable "Email/Password" and Save</li>
+          </ol>
+        </div>
+      );
+    }
+    return (
+      <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-lg text-sm mb-6">
+        {err}
+      </div>
+    );
   };
 
   const handleSocialLogin = async (provider: 'google' | 'github') => {
@@ -50,15 +74,11 @@ export default function Login() {
           <p className="text-white/40 text-sm">Enter your credentials to access your account</p>
         </div>
 
-        {error && (
-          <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-lg text-sm mb-6">
-            {error}
-          </div>
-        )}
+        {error && renderErrorMessage(error)}
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-white/60">Email Address</label>
+            <label className="text-sm font-medium text-white/60">Email Address (@gmail.com)</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-white/20" size={18} />
               <input
@@ -67,7 +87,7 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white focus:border-neon-blue focus:ring-1 focus:ring-neon-blue outline-none transition-all"
-                placeholder="name@example.com"
+                placeholder="example@gmail.com"
               />
             </div>
           </div>
@@ -127,7 +147,10 @@ export default function Login() {
         </div>
 
         <button
-          onClick={() => navigate('/categories')}
+          onClick={() => {
+            loginAsGuest();
+            navigate('/categories');
+          }}
           className="w-full mb-8 bg-white/5 border border-white/20 text-white/80 font-medium py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-white/10 transition-all"
         >
           <LogIn size={20} className="text-neon-blue" />
